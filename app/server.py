@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from qprint.backends import IDEAL  # noqa: E402
 from qprint.features import FEATURE_GROUPS, FEATURE_NAMES  # noqa: E402
+from qprint.real import real_report  # noqa: E402
 from qprint.fingerprint import (  # noqa: E402
     ALL_DEVICES,
     MODEL_PATH,
@@ -37,6 +38,10 @@ from qprint.fingerprint import (  # noqa: E402
 STATIC = Path(__file__).resolve().parent / "static"
 
 LABELS = {
+    "ibm_kingston": "IBM Kingston",
+    "ibm_fez": "IBM Fez",
+    "ibm_marrakesh": "IBM Marrakesh",
+    "ibm_torino": "IBM Torino",
     "kingston": "IBM Kingston",
     "fez": "IBM Fez",
     "marrakesh": "IBM Marrakesh",
@@ -215,3 +220,30 @@ def drift(req: DriftRequest):
     if req.device not in m.devices or req.device == IDEAL:
         raise HTTPException(400, "Pick a hardware machine; the simulator cannot drift.")
     return {"device": req.device, "label": LABELS[req.device], "curve": drift_curve(m, req.device)}
+
+
+@app.get("/api/real")
+def real():
+    """Results from real IBM hardware, read from data/hardware/."""
+    report = real_report(state.model)
+    if not report["has_runs"]:
+        return report
+
+    # Scale each band against the noisiest real machine, so the strips show
+    # how the real chips differ from each other (brighter = noisier).
+    centroids = np.array([_noise_view(np.array(m["centroid"])) for m in report["machines"]])
+    top = np.maximum(centroids.max(axis=0), 1e-4)
+    for m, c in zip(report["machines"], centroids):
+        m["label"] = LABELS.get(m["id"], m["id"])
+        m["spectrum"] = np.clip(c / top, 0, 1).round(4).tolist()
+        m["values"] = m.pop("centroid")
+
+    for t in report["twins"]:
+        t["label"] = LABELS.get(t["machine"], t["machine"])
+        t["guess_label"] = LABELS.get(t["most_common_guess"], t["most_common_guess"])
+
+    if report["evaluation"]:
+        for job in report["evaluation"]["jobs"]:
+            job["label"] = LABELS.get(job["machine"], job["machine"])
+            job["prediction_labels"] = [LABELS.get(p, p) for p in job["predictions"]]
+    return report

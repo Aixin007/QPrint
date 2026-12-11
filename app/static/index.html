@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css?v=3">
+  <link rel="stylesheet" href="/static/styles.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -32,6 +32,7 @@
         <li><a href="#fingerprints" data-view="fingerprints"><span class="step">2</span><span class="step-name">Fingerprints</span><span class="step-hint">See their noise spectra</span></a></li>
         <li><a href="#verify" data-view="verify"><span class="step">3</span><span class="step-name">Verify</span><span class="step-hint">Check a provider's claim</span></a></li>
         <li><a href="#drift" data-view="drift"><span class="step">4</span><span class="step-name">Drift</span><span class="step-hint">Watch a machine degrade</span></a></li>
+        <li><a href="#real" data-view="real"><span class="step">5</span><span class="step-name">Real hardware</span><span class="step-hint">IBM's real chips</span></a></li>
       </ol>
       <p class="rail-note">Machines are simulated twins built from IBM calibration data.</p>
     </nav>
@@ -165,6 +166,55 @@
         </div>
       </section>
 
+      <!-- 5. Real hardware -->
+      <section class="view" id="view-real" aria-labelledby="h-real">
+        <h1 id="h-real">Real hardware</h1>
+        <p class="lede">Fingerprints taken on IBM's real quantum computers through the free Open plan. QPrint learned the real chips from some jobs, then named the machine behind jobs it had never seen.</p>
+
+        <div id="real-empty" class="empty" hidden>
+          <p>No real runs yet. Collect some from a terminal in the project folder:</p>
+          <p><code>python scripts/run_hardware.py ibm_fez --real --repeats 4</code></p>
+        </div>
+
+        <div id="real-body" hidden>
+          <div class="summary">
+            <div class="readout">
+              <span class="readout-value" id="real-score">–</span>
+              <span class="readout-label">real fingerprints identified on unseen jobs</span>
+            </div>
+            <div class="readout small">
+              <span class="readout-value" id="real-machines">–</span>
+              <span class="readout-label">machines</span>
+            </div>
+            <div class="readout small">
+              <span class="readout-value" id="real-jobs">–</span>
+              <span class="readout-label">jobs on real hardware</span>
+            </div>
+          </div>
+
+          <h2>Real noise spectra</h2>
+          <p class="note">Each band is scaled against the noisiest real chip, so the strips show where the real machines differ.</p>
+          <div class="spectra" id="real-spectra"></div>
+          <div class="axis" id="real-axis"></div>
+
+          <h2>Unseen-job test</h2>
+          <p class="note">For each job, QPrint was trained on every other job and asked which machine produced this one.</p>
+          <table class="data" id="real-jobs-table">
+            <thead><tr><th>Machine</th><th>Job</th><th>Ran at</th><th>Result</th></tr></thead>
+            <tbody></tbody>
+          </table>
+
+          <div id="real-twins">
+          <h2>Real chips versus their simulated twins</h2>
+          <p class="note">The twins come from calibration snapshots shipped with Qiskit. IBM has recalibrated the chips since, so a real chip no longer matches its twin. This is why QPrint enrols real machines directly and watches for drift.</p>
+          <table class="data" id="real-twins-table">
+            <thead><tr><th>Machine</th><th>Distance from its twin</th><th>Twin's normal limit</th><th>Twin model's guess</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
       <div class="empty" id="empty" hidden>
         <p>No machines are enrolled yet, so there is nothing to compare against.</p>
         <a class="primary" href="#enrol">Go to Enrol</a>
@@ -173,6 +223,6 @@
   </div>
 
   <div class="tooltip" id="tooltip" role="status" hidden></div>
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/app.js?v=4"></script>
 </body>
 </html>

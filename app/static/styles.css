@@ -483,6 +483,55 @@ figcaption { font-size: var(--step--1); color: var(--ink-soft); margin-bottom: .
 .chart .line { fill: none; stroke-width: 2.25; }
 .chart .dot { stroke: var(--base); stroke-width: 2; }
 
+/* ---------- real hardware ---------- */
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 2.5rem 4rem;
+  margin-bottom: 1rem;
+}
+
+.readout.small .readout-value { font-size: var(--step-3); }
+
+.note { color: var(--ink-faint); font-size: var(--step--1); max-width: 72ch; margin: -.4rem 0 1rem; }
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+table.data th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--ink-faint);
+  padding: .5rem .75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+table.data td {
+  padding: .6rem .75rem;
+  border-bottom: 1px solid rgba(29, 74, 61, .5);
+  color: var(--ink-soft);
+}
+
+table.data td:first-child { color: var(--ink); font-weight: 500; }
+table.data .ok { color: var(--ok); }
+table.data .miss { color: var(--alert); }
+table.data .muted { color: var(--ink-faint); }
+
+code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: .9em;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: .15rem .4rem;
+  color: var(--ink);
+}
+
 /* ---------- empty state + tooltip ---------- */
 
 .empty {

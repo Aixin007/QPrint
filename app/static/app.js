@@ -163,6 +163,7 @@ async function show(view) {
   empty.hidden = true;
 
   if (view === "fingerprints" && !loaded.fingerprints) await loadFingerprints();
+  if (view === "real") await loadReal();
 }
 
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
@@ -354,6 +355,54 @@ function renderVerdict({ verdict: v, run, reference, deviation }) {
       <span class="bar"><span style="width:${(p * 100).toFixed(1)}%"></span></span>
       <span class="pct">${pct(p, 0)}</span>
     </li>`).join("");
+}
+
+// ---------- 5. real hardware ----------
+
+const shortTime = (ts) => ts.replace("T", " ").slice(0, 16);
+
+async function loadReal() {
+  const data = await api("/api/real");
+  $("#real-empty").hidden = data.has_runs;
+  $("#real-body").hidden = !data.has_runs;
+  if (!data.has_runs) return;
+
+  const ev = data.evaluation;
+  $("#real-score").textContent = ev && ev.total ? `${ev.correct} / ${ev.total}` : "–";
+  $("#real-machines").textContent = data.machines.length;
+  $("#real-jobs").textContent = ev ? ev.jobs.length : data.machines.reduce((a, m) => a + m.jobs, 0);
+
+  const list = $("#real-spectra");
+  list.innerHTML = "";
+  data.machines.forEach((m) => {
+    const row = document.createElement("div");
+    row.className = "spectrum-row";
+    const jobs = m.jobs === 1 ? "1 job" : `${m.jobs} jobs`;
+    const prints = m.fingerprints === 1 ? "1 fingerprint" : `${m.fingerprints} fingerprints`;
+    row.innerHTML = `<div class="spectrum-name">${m.label}<small>${prints}, ${jobs}</small></div><div class="spectrum"></div>`;
+    list.appendChild(row);
+    renderSpectrum($(".spectrum", row), m.spectrum, m.values, { scan: true });
+  });
+  renderAxis($("#real-axis"));
+
+  const jobRows = (ev ? ev.jobs : []).map((j) => {
+    const result = !j.tested
+      ? `<span class="muted">Not tested yet: only job for this machine</span>`
+      : j.correct === j.fingerprints
+        ? `<span class="ok">${j.correct} of ${j.fingerprints} named ${j.label}</span>`
+        : `<span class="miss">${j.correct} of ${j.fingerprints} correct</span>`;
+    return `<tr><td>${j.label}</td><td>${j.job_id.slice(0, 8)}…</td><td>${shortTime(j.timestamp)}</td><td>${result}</td></tr>`;
+  });
+  $("#real-jobs-table tbody").innerHTML = jobRows.join("");
+
+  $("#real-twins").hidden = !data.twins.length;
+  $("#real-twins-table tbody").innerHTML = data.twins.map((t) => `
+    <tr>
+      <td>${t.label}</td>
+      <td class="${t.drift > t.limit ? "miss" : "ok"}">${t.drift.toFixed(1)}</td>
+      <td>${t.limit.toFixed(1)}</td>
+      <td>${t.guess_label}${t.twin_recognised ? ` (right ${Math.round(t.twin_recognised * 100)}%)` : ""}</td>
+    </tr>`).join("");
 }
 
 // ---------- 4. drift ----------

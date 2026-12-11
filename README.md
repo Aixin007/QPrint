@@ -77,7 +77,14 @@ Optional, and only needed to collect new hardware data. Results from real runs a
    python scripts/run_hardware.py ibm_fez --real
    ```
 
-Results are saved in `data/hardware/`.
+Results are saved in `data/hardware/`. To enrol the real machines from those
+files and test them on jobs the model has never seen (no IBM account needed):
+
+```
+python scripts/enrol_real.py
+```
+
+The lab's **Real hardware** screen shows the same results.
 
 ## Project layout
 
@@ -88,11 +95,12 @@ qprint/
   runner.py        runs probes on a simulated device
   features.py      counts -> 20-number fingerprint
   fingerprint.py   enrolment, classifier, drift, verification, trust
-  hardware.py      runs on real IBM machines
+  hardware.py      runs on real IBM machines (free Open plan only)
+  real.py          real-hardware enrolment and unseen-job test
 app/
   server.py        FastAPI backend
   static/          front end (HTML, CSS, JS)
-scripts/           enrol, connect to IBM, hardware runs
+scripts/           enrol, connect to IBM, hardware runs, real enrolment
 data/              trained model and hardware results (generated)
 ```
 
