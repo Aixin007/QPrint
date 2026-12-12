@@ -362,7 +362,16 @@ function renderVerdict({ verdict: v, run, reference, deviation }) {
 const shortTime = (ts) => ts.replace("T", " ").slice(0, 16);
 
 async function loadReal() {
-  const data = await api("/api/real");
+  let data;
+  try {
+    data = await api("/api/real");
+  } catch (ex) {
+    $("#real-body").hidden = true;
+    $("#real-empty").hidden = false;
+    $("#real-empty").innerHTML = `<p class="error">Could not load the real-hardware results: ${ex.message}.</p>
+      <p>If you just updated the project, stop the server with Ctrl + C and start it again.</p>`;
+    return;
+  }
   $("#real-empty").hidden = data.has_runs;
   $("#real-body").hidden = !data.has_runs;
   if (!data.has_runs) return;
