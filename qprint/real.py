@@ -80,6 +80,41 @@ def leave_one_job_out(X, y, jobs, job_info) -> dict:
     }
 
 
+def cross_day(X, y, jobs, job_info, train_day: str | None = None) -> dict | None:
+    """Train on the first day's runs only and test on every later day.
+
+    The strictest real-world check: the chips have been recalibrated in
+    between, so the model must recognise a machine whose noise has moved.
+    """
+    days = np.array([job_info[j]["timestamp"][:10] for j in jobs])
+    all_days = sorted(set(days))
+    if len(all_days) < 2:
+        return None
+    train_day = train_day or all_days[0]
+    train, test = days == train_day, days > train_day
+    if len(set(y[train])) < 2 or not test.any():
+        return None
+
+    scaler, model = _classifier(X[train], y[train])
+    pred = model.predict(scaler.transform(X[test]))
+    per_machine = []
+    for m in sorted(set(y[test])):
+        mask = y[test] == m
+        per_machine.append({
+            "machine": m,
+            "enrolled_with": int((y[train] == m).sum()),
+            "correct": int((pred[mask] == m).sum()),
+            "total": int(mask.sum()),
+        })
+    return {
+        "train_day": train_day,
+        "test_days": [d for d in all_days if d > train_day],
+        "correct": int((pred == y[test]).sum()),
+        "total": int(test.sum()),
+        "machines": per_machine,
+    }
+
+
 def twin_gap(X, y, sim_model: Fingerprinter) -> list[dict]:
     """How far each real chip has moved from its simulated twin.
 
@@ -130,6 +165,7 @@ def real_report(sim_model: Fingerprinter | None = None) -> dict:
             for m in machines
         ],
         "evaluation": leave_one_job_out(X, y, jobs, job_info) if len(machines) > 1 else None,
+        "cross_day": cross_day(X, y, jobs, job_info),
         "twins": twin_gap(X, y, sim_model) if sim_model is not None else [],
     }
     return report

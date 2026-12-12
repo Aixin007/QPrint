@@ -38,6 +38,14 @@ def main():
     else:
         print("\nNeed at least two jobs on at least two machines to test identification.")
 
+    cd = report.get("cross_day")
+    if cd:
+        print(f"\nTrained on {cd['train_day']} only, tested on {', '.join(cd['test_days'])}: "
+              f"{cd['correct']} / {cd['total']} correct")
+        for m in cd["machines"]:
+            print(f"  {m['machine']:<15} {m['correct']}/{m['total']} correct "
+                  f"(enrolled with {m['enrolled_with']} fingerprint{'s' if m['enrolled_with'] != 1 else ''})")
+
     if report["twins"]:
         print("\nReal chip vs its simulated twin (calibration snapshot shipped with Qiskit):")
         for t in report["twins"]:

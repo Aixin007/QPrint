@@ -242,6 +242,10 @@ def real():
         t["label"] = LABELS.get(t["machine"], t["machine"])
         t["guess_label"] = LABELS.get(t["most_common_guess"], t["most_common_guess"])
 
+    if report.get("cross_day"):
+        for m in report["cross_day"]["machines"]:
+            m["label"] = LABELS.get(m["machine"], m["machine"])
+
     if report["evaluation"]:
         for job in report["evaluation"]["jobs"]:
             job["label"] = LABELS.get(job["machine"], job["machine"])

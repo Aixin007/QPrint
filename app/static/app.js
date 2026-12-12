@@ -404,6 +404,18 @@ async function loadReal() {
   });
   $("#real-jobs-table tbody").innerHTML = jobRows.join("");
 
+  const cd = data.cross_day;
+  $("#real-crossday").hidden = !cd;
+  if (cd) {
+    $("#real-crossday-note").textContent =
+      `Trained only on runs from ${cd.train_day}, then tested on ${cd.test_days.join(", ")}, after IBM had recalibrated the chips. A machine enrolled with too few fingerprints is harder to recognise once its noise moves.`;
+    $("#real-crossday-table tbody").innerHTML = cd.machines.map((m) => {
+      const cls = m.correct === m.total ? "ok" : "miss";
+      const prints = m.enrolled_with === 1 ? "1 fingerprint" : `${m.enrolled_with} fingerprints`;
+      return `<tr><td>${m.label}</td><td>${prints}</td><td class="${cls}">${m.correct} of ${m.total}</td></tr>`;
+    }).join("");
+  }
+
   $("#real-twins").hidden = !data.twins.length;
   $("#real-twins-table tbody").innerHTML = data.twins.map((t) => `
     <tr>

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css?v=4">
+  <link rel="stylesheet" href="/static/styles.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -204,6 +204,15 @@
             <tbody></tbody>
           </table>
 
+          <div id="real-crossday" hidden>
+          <h2>Next-day test</h2>
+          <p class="note" id="real-crossday-note"></p>
+          <table class="data" id="real-crossday-table">
+            <thead><tr><th>Machine</th><th>Enrolled with</th><th>Recognised the next day</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          </div>
+
           <div id="real-twins">
           <h2>Real chips versus their simulated twins</h2>
           <p class="note">The twins come from calibration snapshots shipped with Qiskit. IBM has recalibrated the chips since, so a real chip no longer matches its twin. This is why QPrint enrols real machines directly and watches for drift.</p>
@@ -223,6 +232,6 @@
   </div>
 
   <div class="tooltip" id="tooltip" role="status" hidden></div>
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

@@ -86,6 +86,12 @@ python scripts/enrol_real.py
 
 The lab's **Real hardware** screen shows the same results.
 
+## Notebook
+
+`notebooks/QPrint.ipynb` walks through the whole project with explanations
+and plots, including the real-hardware results. Open it in Google Colab and
+choose *Runtime > Run all* (about 3 to 4 minutes, no IBM account needed).
+
 ## Project layout
 
 ```
@@ -101,6 +107,7 @@ app/
   server.py        FastAPI backend
   static/          front end (HTML, CSS, JS)
 scripts/           enrol, connect to IBM, hardware runs, real enrolment
+notebooks/         QPrint.ipynb, the full walkthrough
 data/              trained model and hardware results (generated)
 ```
 
