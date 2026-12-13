@@ -141,7 +141,24 @@ async function loadStatus() {
 
 const loaded = {};
 
+// The opening screen: shown on first visit (no #step in the address) and
+// from the QPrint mark in the top bar.
+const INTRO_PRINT = [0.07, 0.07, 0.1, 0.57, 0.07, 0.07, 0.1, 0.6, 0.16, 0.38,
+  0.23, 0.24, 0.12, 0.08, 0.14, 0.66, 0.16, 0.37, 0.32, 0.31];   // IBM Fez, enrolled
+
+function showIntro(on) {
+  $("#intro").hidden = !on;
+  document.body.classList.toggle("at-intro", on);
+  const strip = $("#intro-print");
+  if (on && !strip.childElementCount) {
+    strip.innerHTML = INTRO_PRINT.map((v, i) =>
+      `<span style="--i:${i};--o:${(0.25 + 0.75 * v / 0.66).toFixed(2)};background:${bandColour(i)}"></span>`).join("");
+  }
+}
+
 async function show(view) {
+  if (!view || view === "home") return showIntro(true);
+  showIntro(false);
   if (!$(`#view-${view}`)) view = state.status.enrolled ? "fingerprints" : "enrol";
 
   $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
@@ -511,6 +528,7 @@ $("#drift-form").addEventListener("submit", async (e) => {
     await loadStatus();
   } catch (ex) {
     $("#model-status").textContent = "Cannot reach the QPrint server. Is it running?";
+    if (!location.hash.slice(1)) showIntro(true);
     return;
   }
   show(location.hash.slice(1));

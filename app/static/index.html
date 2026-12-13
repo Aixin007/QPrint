@@ -7,11 +7,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css?v=5">
+  <link rel="stylesheet" href="/static/styles.css?v=6">
 </head>
 <body>
+  <section class="intro" id="intro" aria-labelledby="h-intro" hidden>
+    <div class="intro-inner">
+      <div class="intro-print" id="intro-print" aria-hidden="true"></div>
+      <h1 id="h-intro">QPrint</h1>
+      <p class="intro-sub">Noise-fingerprint verification for cloud quantum computers</p>
+      <p class="intro-lede">When you run a job on a cloud quantum computer, nothing in the results proves which machine ran it, or whether that machine was healthy. But every chip makes mistakes in its own pattern. QPrint reads that pattern back from seven small probe circuits and checks it against what each machine normally looks like.</p>
+      <ul class="intro-facts">
+        <li><strong>240 of 240</strong> simulated fingerprints named correctly on calibration cycles the model never saw</li>
+        <li><strong>34 of 37</strong> fingerprints from real IBM quantum computers identified on unseen jobs</li>
+        <li><strong>Trust 0</strong> for a classical simulator pretending to be quantum hardware</li>
+      </ul>
+      <div class="intro-actions">
+        <a class="primary" href="#enrol">Open the lab</a>
+        <a class="ghost" href="https://github.com/Aixin007/QPrint">Source code</a>
+        <a class="ghost" href="https://colab.research.google.com/github/Aixin007/QPrint/blob/main/notebooks/QPrint.ipynb">Colab notebook</a>
+      </div>
+      <p class="intro-foot">Annika Dubey, Quantum Computing Virtual Internship, December 2026</p>
+    </div>
+  </section>
   <header class="topbar">
-    <a class="brand" href="#fingerprints" aria-label="QPrint Lab home">
+    <a class="brand" href="#home" aria-label="QPrint home">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <rect x="3" y="6" width="2" height="20" rx="1" opacity=".35"/>
         <rect x="8" y="6" width="2" height="20" rx="1" opacity=".9"/>
@@ -232,6 +251,6 @@
   </div>
 
   <div class="tooltip" id="tooltip" role="status" hidden></div>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>

@@ -579,3 +579,84 @@ code {
   .spectrum.scan .band { animation: none; }
   .progress-fill, .gauge-fill { transition: none; }
 }
+
+/* ---------- opening screen ---------- */
+
+body.at-intro .topbar, body.at-intro .shell { display: none; }
+
+.intro {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 4rem 1.5rem;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 38%, rgba(26, 107, 79, .38), transparent 70%),
+    var(--base);
+}
+
+.intro-inner { width: min(100%, 760px); text-align: center; }
+
+.intro-print {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 6px;
+  height: 92px;
+  margin: 0 auto 2.25rem;
+}
+
+.intro-print span {
+  width: 14px;
+  height: calc(28px + 64px * var(--o));
+  border-radius: 3px;
+  opacity: var(--o);
+  animation: rise .7s cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+@keyframes rise { from { transform: scaleY(.15); opacity: 0; } to { transform: none; opacity: var(--o); } }
+
+.intro h1 { font-size: clamp(3.5rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: 0; }
+
+.intro-sub { margin: .35rem 0 1.75rem; color: var(--jade); font-size: var(--step-1); }
+
+.intro-lede { color: var(--ink-soft); font-size: var(--step-1); line-height: 1.6; margin: 0 auto 2.25rem; max-width: 62ch; }
+
+.intro-facts {
+  list-style: none;
+  margin: 0 auto 2.5rem;
+  padding: 1.1rem 1.5rem;
+  display: grid;
+  gap: .6rem;
+  max-width: 600px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: rgba(11, 38, 32, .6);
+  color: var(--ink-soft);
+}
+
+.intro-facts strong { color: var(--lime); font-weight: 600; margin-right: .35rem; }
+
+.intro-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+
+a.ghost {
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: .6rem 1.2rem;
+}
+
+a.ghost:hover { border-color: var(--jade); color: var(--jade); }
+
+.intro-foot { margin: 2.75rem 0 0; color: var(--ink-faint); font-size: var(--step--1); }
+
+@media (max-width: 520px) {
+  .intro-print { gap: 4px; }
+  .intro-print span { width: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-print span { animation: none; }
+}
