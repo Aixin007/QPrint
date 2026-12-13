@@ -2,6 +2,14 @@
 
 Noise-fingerprint verification for quantum cloud computing.
 
+[![Live demo](https://img.shields.io/badge/Live%20demo-QPrint%20Lab-2fbf8a)](https://aixin007.github.io/QPrint/)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aixin007/QPrint/blob/main/notebooks/QPrint.ipynb)
+
+**Try it:** [aixin007.github.io/QPrint](https://aixin007.github.io/QPrint/) is QPrint Lab
+in the browser, no install. It is the static version of the app: every result on
+it was computed with this code and saved, so nothing runs on a server. To
+enrol machines yourself, run the lab locally or open the Colab notebook.
+
 When you send a job to a cloud quantum computer, you get results back with no
 proof of which machine produced them, or whether it was healthy at the time.
 QPrint checks that. Every quantum chip has its own pattern of errors (readout
@@ -106,8 +114,9 @@ qprint/
 app/
   server.py        FastAPI backend
   static/          front end (HTML, CSS, JS)
-scripts/           enrol, connect to IBM, hardware runs, real enrolment
+scripts/           enrol, connect to IBM, hardware runs, real enrolment, Pages build
 notebooks/         QPrint.ipynb, the full walkthrough
+docs/              static copy of the lab, served by GitHub Pages
 data/              trained model and hardware results (generated)
 ```
 
@@ -132,3 +141,17 @@ so each machine is always fingerprinted in the same spot.
 - The simulated noise model covers readout, gate and relaxation errors, not
   crosstalk.
 - Fingerprints need re-enrolling after major recalibrations.
+
+## Online version (GitHub Pages)
+
+The `docs/` folder is a static copy of QPrint Lab. `scripts/build_pages.py`
+runs the same code as the local app for every setting the screens offer
+(each claimed machine against each real one, at every error level on the
+slider, plus the drift curves and the real-hardware results) and saves the
+answers as JSON. To rebuild it after changing the code:
+
+```
+python scripts/enrol.py
+python scripts/build_pages.py
+```
+

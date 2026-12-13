@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QPrint Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/styles.css?v=5">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#fingerprints" aria-label="QPrint Lab home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="6" width="2" height="20" rx="1" opacity=".35"/>
+        <rect x="8" y="6" width="2" height="20" rx="1" opacity=".9"/>
+        <rect x="12" y="6" width="2" height="20" rx="1" opacity=".5"/>
+        <rect x="17" y="6" width="2" height="20" rx="1" opacity=".2"/>
+        <rect x="21" y="6" width="2" height="20" rx="1" opacity=".75"/>
+        <rect x="26" y="6" width="2" height="20" rx="1" opacity=".4"/>
+      </svg>
+      <span>QPrint Lab</span>
+    </a>
+    <p class="model-status" id="model-status">Checking for an enrolled model…</p>
+  </header>
+
+  <div class="shell">
+    <nav class="rail" aria-label="Steps">
+      <ol>
+        <li><a href="#enrol" data-view="enrol"><span class="step">1</span><span class="step-name">Enrol</span><span class="step-hint">Learn each machine</span></a></li>
+        <li><a href="#fingerprints" data-view="fingerprints"><span class="step">2</span><span class="step-name">Fingerprints</span><span class="step-hint">See their noise spectra</span></a></li>
+        <li><a href="#verify" data-view="verify"><span class="step">3</span><span class="step-name">Verify</span><span class="step-hint">Check a provider's claim</span></a></li>
+        <li><a href="#drift" data-view="drift"><span class="step">4</span><span class="step-name">Drift</span><span class="step-hint">Watch a machine degrade</span></a></li>
+        <li><a href="#real" data-view="real"><span class="step">5</span><span class="step-name">Real hardware</span><span class="step-hint">IBM's real chips</span></a></li>
+      </ol>
+      <p class="rail-note">Steps 1 to 4 use simulated twins built from IBM calibration data. Step 5 uses IBM's real chips.</p>
+    </nav>
+
+    <main>
+      <!-- 1. Enrol -->
+      <section class="view" id="view-enrol" aria-labelledby="h-enrol">
+        <h1 id="h-enrol">Enrol machines</h1>
+        <p class="lede">Run the seven probe circuits on every machine across several calibration cycles, then learn what each one looks like. Accuracy is measured on cycles the model never saw.</p>
+
+        <form class="enrol-form" id="enrol-form">
+          <label>
+            <span>Calibration cycles</span>
+            <input type="number" name="epochs" min="2" max="20" value="8">
+          </label>
+          <label>
+            <span>Runs per cycle</span>
+            <input type="number" name="runs_per_epoch" min="1" max="20" value="5">
+          </label>
+          <label>
+            <span>Day-to-day wobble</span>
+            <span class="input-suffix"><input type="number" name="jitter" min="0" max="30" step="1" value="6"><em>%</em></span>
+          </label>
+          <button class="primary" type="submit" id="enrol-btn">Enrol machines</button>
+        </form>
+
+        <div class="progress" id="enrol-progress" hidden>
+          <div class="progress-track"><div class="progress-fill" id="enrol-fill"></div></div>
+          <p id="enrol-step">Starting…</p>
+        </div>
+        <p class="error" id="enrol-error" hidden></p>
+
+        <div class="enrol-result" id="enrol-result" hidden>
+          <div class="readout">
+            <span class="readout-value" id="acc-value">–</span>
+            <span class="readout-label">held-out accuracy</span>
+            <span class="readout-sub" id="acc-sub"></span>
+          </div>
+          <figure class="confusion">
+            <figcaption>Which machine the model named (columns) for each true machine (rows)</figcaption>
+            <div class="confusion-grid" id="confusion"></div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 2. Fingerprints -->
+      <section class="view" id="view-fingerprints" aria-labelledby="h-fp">
+        <h1 id="h-fp">Noise spectra</h1>
+        <p class="lede">Each band is one measured property of the machine. Brighter means noisier. Two chips running identical circuits never produce the same spectrum.</p>
+        <div class="legend" aria-hidden="true"><span>quiet</span><span class="legend-ramp"></span><span>noisy</span></div>
+        <div class="needs-model">
+          <div class="spectra" id="spectra"></div>
+          <div class="axis" id="axis"></div>
+        </div>
+      </section>
+
+      <!-- 3. Verify -->
+      <section class="view" id="view-verify" aria-labelledby="h-verify">
+        <h1 id="h-verify">Verify a job</h1>
+        <p class="lede">Choose what the provider claims and where the job really ran. QPrint only sees the probe results, never the label.</p>
+        <div class="needs-model">
+          <form class="verify-form" id="verify-form">
+            <label>
+              <span>Provider claims</span>
+              <select name="claimed" id="claimed"></select>
+            </label>
+            <label>
+              <span>Job actually ran on</span>
+              <select name="actual" id="actual"></select>
+            </label>
+            <label class="range">
+              <span>Error rates on the day <output id="drift-out">1.0×</output></span>
+              <input type="range" name="drift" min="1" max="2" step="0.1" value="1">
+            </label>
+            <button class="primary" type="submit" id="verify-btn">Run probes</button>
+          </form>
+
+          <div class="verdict-layout" id="verdict" hidden>
+            <div class="verdict-panel">
+              <p class="verdict-word" id="verdict-word"></p>
+              <p class="verdict-line" id="verdict-line"></p>
+              <div class="trust">
+                <svg viewBox="0 0 120 70" class="gauge" aria-hidden="true">
+                  <path class="gauge-track" d="M10 62 A50 50 0 0 1 110 62"/>
+                  <path class="gauge-fill" id="gauge-fill" d="M10 62 A50 50 0 0 1 110 62"/>
+                </svg>
+                <span class="trust-value" id="trust-value"></span>
+                <span class="trust-label">trust in this result</span>
+              </div>
+              <dl class="facts" id="verdict-facts"></dl>
+            </div>
+
+            <div class="compare">
+              <div class="compare-row">
+                <span class="compare-label" id="ref-label"></span>
+                <div class="spectrum" id="ref-spectrum"></div>
+              </div>
+              <div class="compare-row">
+                <span class="compare-label">This run</span>
+                <div class="spectrum" id="run-spectrum"></div>
+              </div>
+              <div class="compare-row">
+                <span class="compare-label">Disagreement</span>
+                <div class="ticks" id="ticks"></div>
+              </div>
+              <div class="axis" id="verify-axis"></div>
+
+              <h2>Which machine this looks like</h2>
+              <ul class="probs" id="probs"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Drift -->
+      <section class="view" id="view-drift" aria-labelledby="h-drift">
+        <h1 id="h-drift">Drift watch</h1>
+        <p class="lede">Make a machine's error rates slowly worse and watch QPrint notice. The dashed line is the limit learned during enrolment.</p>
+        <div class="needs-model">
+          <form class="drift-form" id="drift-form">
+            <label>
+              <span>Machine</span>
+              <select name="device" id="drift-device"></select>
+            </label>
+            <button class="primary" type="submit" id="drift-btn">Measure drift</button>
+          </form>
+          <div class="charts" id="drift-charts" hidden>
+            <figure><figcaption>Distance from its enrolled fingerprint</figcaption><div id="chart-drift"></div></figure>
+            <figure><figcaption>Trust in results</figcaption><div id="chart-trust"></div></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Real hardware -->
+      <section class="view" id="view-real" aria-labelledby="h-real">
+        <h1 id="h-real">Real hardware</h1>
+        <p class="lede">Fingerprints taken on IBM's real quantum computers through the free Open plan. QPrint learned the real chips from some jobs, then named the machine behind jobs it had never seen.</p>
+
+        <div id="real-empty" class="empty" hidden>
+          <p>No real runs yet. Collect some from a terminal in the project folder:</p>
+          <p><code>python scripts/run_hardware.py ibm_fez --real --repeats 4</code></p>
+        </div>
+
+        <div id="real-body" hidden>
+          <div class="summary">
+            <div class="readout">
+              <span class="readout-value" id="real-score">–</span>
+              <span class="readout-label">real fingerprints identified on unseen jobs</span>
+            </div>
+            <div class="readout small">
+              <span class="readout-value" id="real-machines">–</span>
+              <span class="readout-label">machines</span>
+            </div>
+            <div class="readout small">
+              <span class="readout-value" id="real-jobs">–</span>
+              <span class="readout-label">jobs on real hardware</span>
+            </div>
+          </div>
+
+          <h2>Real noise spectra</h2>
+          <p class="note">Each band is scaled against the noisiest real chip, so the strips show where the real machines differ.</p>
+          <div class="spectra" id="real-spectra"></div>
+          <div class="axis" id="real-axis"></div>
+
+          <h2>Unseen-job test</h2>
+          <p class="note">For each job, QPrint was trained on every other job and asked which machine produced this one.</p>
+          <table class="data" id="real-jobs-table">
+            <thead><tr><th>Machine</th><th>Job</th><th>Ran at</th><th>Result</th></tr></thead>
+            <tbody></tbody>
+          </table>
+
+          <div id="real-crossday" hidden>
+          <h2>Next-day test</h2>
+          <p class="note" id="real-crossday-note"></p>
+          <table class="data" id="real-crossday-table">
+            <thead><tr><th>Machine</th><th>Enrolled with</th><th>Recognised on the test day</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          </div>
+
+          <div id="real-twins">
+          <h2>Real chips versus their simulated twins</h2>
+          <p class="note">The twins come from calibration snapshots shipped with Qiskit. IBM has recalibrated the chips since, so a real chip no longer matches its twin. This is why QPrint enrols real machines directly and watches for drift.</p>
+          <table class="data" id="real-twins-table">
+            <thead><tr><th>Machine</th><th>Distance from its twin</th><th>Twin's normal limit</th><th>Twin model's guess</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="empty" id="empty" hidden>
+        <p>No machines are enrolled yet, so there is nothing to compare against.</p>
+        <a class="primary" href="#enrol">Go to Enrol</a>
+      </div>
+    </main>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+  <script src="static/pages.js"></script>
+  <script src="static/app.js?v=6"></script>
+</body>
+</html>

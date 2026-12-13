@@ -27,6 +27,7 @@ function describeFeature(name) {
 const pct = (v, digits = 1) => `${(v * 100).toFixed(digits)}%`;
 
 async function api(path, body) {
+  if (window.QPRINT_STATIC) return staticApi(path, body);   // GitHub Pages build
   const res = await fetch(path, body
     ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
     : undefined);
@@ -195,7 +196,18 @@ function renderEnrolResult(report) {
   grid.innerHTML = html;
 }
 
-$("#enrol-form").addEventListener("submit", async (e) => {
+if (window.QPRINT_STATIC) {
+  // The online version shows the saved enrolment; training runs in the full app.
+  const form = $("#enrol-form");
+  const note = document.createElement("p");
+  note.className = "note";
+  note.innerHTML = 'This online version shows a saved enrolment (8 cycles, 5 runs each, 6% wobble). '
+    + 'To enrol again, run the lab locally or open the '
+    + '<a href="https://colab.research.google.com/github/Aixin007/QPrint/blob/main/notebooks/QPrint.ipynb">Colab notebook</a>.';
+  form.replaceWith(note);
+}
+
+$("#enrol-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
   const body = {
