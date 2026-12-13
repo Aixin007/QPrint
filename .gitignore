@@ -1,6 +1,9 @@
 # Private research - never commit
 private/
 
+# Screenshots for the presentation
+QPrint-Screenshots/
+
 # Secrets (the IBM key lives in ~/.qiskit, but just in case)
 *.env
 .env*

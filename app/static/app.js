@@ -407,11 +407,13 @@ async function loadReal() {
   const cd = data.cross_day;
   $("#real-crossday").hidden = !cd;
   if (cd) {
+    const trained = cd.train_days.length === 1 ? cd.train_days[0] : `${cd.train_days.slice(0, -1).join(", ")} and ${cd.train_days[cd.train_days.length - 1]}`;
     $("#real-crossday-note").textContent =
-      `Trained only on runs from ${cd.train_day}, then tested on ${cd.test_days.join(", ")}, after IBM had recalibrated the chips. A machine enrolled with too few fingerprints is harder to recognise once its noise moves.`;
+      `Trained on runs from ${trained}, then tested on ${cd.test_day}, after IBM had recalibrated the chips. ${cd.correct} of ${cd.total} fingerprints recognised. A machine enrolled with too few fingerprints is harder to recognise once its noise moves.`;
     $("#real-crossday-table tbody").innerHTML = cd.machines.map((m) => {
       const cls = m.correct === m.total ? "ok" : "miss";
-      const prints = m.enrolled_with === 1 ? "1 fingerprint" : `${m.enrolled_with} fingerprints`;
+      const days = m.enrolled_days === 1 ? "1 day" : `${m.enrolled_days} days`;
+      const prints = (m.enrolled_with === 1 ? "1 fingerprint" : `${m.enrolled_with} fingerprints`) + ` over ${days}`;
       return `<tr><td>${m.label}</td><td>${prints}</td><td class="${cls}">${m.correct} of ${m.total}</td></tr>`;
     }).join("");
   }

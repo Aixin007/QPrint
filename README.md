@@ -102,7 +102,7 @@ qprint/
   features.py      counts -> 20-number fingerprint
   fingerprint.py   enrolment, classifier, drift, verification, trust
   hardware.py      runs on real IBM machines (free Open plan only)
-  real.py          real-hardware enrolment and unseen-job test
+  real.py          real-hardware enrolment, unseen-job and next-day tests
 app/
   server.py        FastAPI backend
   static/          front end (HTML, CSS, JS)

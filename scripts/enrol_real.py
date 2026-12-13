@@ -40,11 +40,11 @@ def main():
 
     cd = report.get("cross_day")
     if cd:
-        print(f"\nTrained on {cd['train_day']} only, tested on {', '.join(cd['test_days'])}: "
+        print(f"\nNext-day test: trained on {', '.join(cd['train_days'])}, tested on {cd['test_day']}: "
               f"{cd['correct']} / {cd['total']} correct")
         for m in cd["machines"]:
             print(f"  {m['machine']:<15} {m['correct']}/{m['total']} correct "
-                  f"(enrolled with {m['enrolled_with']} fingerprint{'s' if m['enrolled_with'] != 1 else ''})")
+                  f"(enrolled with {m['enrolled_with']} fingerprint{'s' if m['enrolled_with'] != 1 else ''} over {m['enrolled_days']} day{'s' if m['enrolled_days'] != 1 else ''})")
 
     if report["twins"]:
         print("\nReal chip vs its simulated twin (calibration snapshot shipped with Qiskit):")

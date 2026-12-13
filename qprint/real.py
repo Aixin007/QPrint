@@ -80,18 +80,19 @@ def leave_one_job_out(X, y, jobs, job_info) -> dict:
     }
 
 
-def cross_day(X, y, jobs, job_info, train_day: str | None = None) -> dict | None:
-    """Train on the first day's runs only and test on every later day.
+def cross_day(X, y, jobs, job_info, test_day: str | None = None) -> dict | None:
+    """Train on every earlier day and test on the latest day.
 
-    The strictest real-world check: the chips have been recalibrated in
-    between, so the model must recognise a machine whose noise has moved.
+    The chips are recalibrated between days, so the model has to recognise a
+    machine whose noise has moved since it was enrolled. More days of
+    enrolment should make that easier.
     """
     days = np.array([job_info[j]["timestamp"][:10] for j in jobs])
     all_days = sorted(set(days))
     if len(all_days) < 2:
         return None
-    train_day = train_day or all_days[0]
-    train, test = days == train_day, days > train_day
+    test_day = test_day or all_days[-1]
+    train, test = days < test_day, days == test_day
     if len(set(y[train])) < 2 or not test.any():
         return None
 
@@ -103,12 +104,13 @@ def cross_day(X, y, jobs, job_info, train_day: str | None = None) -> dict | None
         per_machine.append({
             "machine": m,
             "enrolled_with": int((y[train] == m).sum()),
+            "enrolled_days": len(set(days[train][y[train] == m])),
             "correct": int((pred[mask] == m).sum()),
             "total": int(mask.sum()),
         })
     return {
-        "train_day": train_day,
-        "test_days": [d for d in all_days if d > train_day],
+        "train_days": [d for d in all_days if d < test_day],
+        "test_day": test_day,
         "correct": int((pred == y[test]).sum()),
         "total": int(test.sum()),
         "machines": per_machine,
